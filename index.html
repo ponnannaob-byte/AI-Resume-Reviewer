@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resume Reviewer and ATS Optimizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Make every line of your resume earn its place</h1>
+    <p>Upload a resume, pick a role, and get a transparent ATS score, sharper bullets, an AI-powered analysis and a print-ready resume.</p>
+  </div>
+  <div class="ex" aria-live="off">
+    <small>Example rewrite</small>
+    <p class="before" id="ex-b"></p>
+    <p class="after-t" id="ex-a"></p>
+  </div>
+</header>
+<main class="grid">
+  <section class="panel" aria-label="Inputs">
+    <button type="button" class="drop" id="drop">
+      <strong id="drop-t">Drop your resume here</strong>
+      <span id="drop-s">PDF, Word (.docx) or text. Or click to browse.</span>
+    </button>
+    <input type="file" id="file" accept=".pdf,.docx,.txt" hidden>
+
+    <label for="role">Target role</label>
+    <select id="role"></select>
+
+    <label for="resume">Resume text</label>
+    <textarea id="resume" rows="12" placeholder="Or paste your resume here. Start each bullet with - or •"></textarea>
+    <div class="row">
+      <select id="sample" aria-label="Load sample resume"><option value="">Load a sample…</option></select>
+    </div>
+
+    <label for="jd">Job description (optional, for keyword match)</label>
+    <textarea id="jd" rows="5" placeholder="Paste the job description to get an ATS keyword score"></textarea>
+
+    <label class="live"><input type="checkbox" id="live" checked> Re-score live as I edit</label>
+    <button class="go" id="run" type="button">Review resume</button>
+    <p class="note privacy-note">AI analysis sends resume text and the selected role to Google Gemini through this app's backend. Your API key stays on the server.</p>
+    <button class="ghost wide" id="batch-btn" type="button">Run all 5 samples (before and after table)</button>
+  </section>
+
+  <section id="out" aria-live="polite">
+    <div class="empty">Drop a PDF or paste your resume, then press Review resume.</div>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="app.js"></script>
+<script src="extras.js"></script>
+</body>
+</html>

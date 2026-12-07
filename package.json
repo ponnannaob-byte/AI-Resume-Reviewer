@@ -1,0 +1,20 @@
+{
+  "name": "resume-reviewer-ats-optimizer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Resume reviewer with rule-based ATS scoring and Gemini AI analysis",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@google/genai": "^1.11.0",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0"
+  }
+}
