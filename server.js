@@ -5,6 +5,7 @@ const { GoogleGenAI } = require("@google/genai");
 const path = require("path");
 
 const ROOT = __dirname;
+const PUBLIC_DIR = path.join(ROOT, "public");
 const MAX_RESUME_LENGTH = 50000;
 const MAX_JOB_DESCRIPTION_LENGTH = 15000;
 const ALLOWED_ROLES = new Set([
@@ -560,10 +561,7 @@ function createApp(generateAnalysis = callGemini) {
     }
   });
 
-  app.get("/", (req, res) => res.sendFile(path.join(ROOT, "index.html")));
-  for (const filename of ["app.js", "extras.js", "style.css"]) {
-    app.get(`/${filename}`, (req, res) => res.sendFile(path.join(ROOT, filename)));
-  }
+  app.use(express.static(PUBLIC_DIR));
 
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
@@ -579,14 +577,27 @@ function createApp(generateAnalysis = callGemini) {
   return app;
 }
 
+const app = createApp();
+
+function createVercelHandler(route) {
+  return (req, res) => {
+    const requestUrl = typeof req.url === "string" ? req.url : "";
+    const queryIndex = requestUrl.indexOf("?");
+    req.url = `${route}${queryIndex === -1 ? "" : requestUrl.slice(queryIndex)}`;
+    return app(req, res);
+  };
+}
+
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
-  createApp().listen(port, () => console.log(`Resume Reviewer running at http://localhost:${port}`));
+  app.listen(port, () => console.log(`Resume Reviewer running at http://localhost:${port}`));
 }
 
 module.exports = {
+  app,
   callGemini,
   createApp,
+  createVercelHandler,
   extractGeminiError,
   getGeminiHttpStatus,
   getModelConfiguration,

@@ -1,9 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const http = require("node:http");
 const { GoogleGenAI } = require("@google/genai");
 const {
   callGemini,
   createApp,
+  createVercelHandler,
   extractGeminiError,
   getGeminiHttpStatus,
   getModelConfiguration,
@@ -48,10 +50,43 @@ async function withServer(generateAnalysis, run) {
 
 test("serves frontend and health endpoint", async () => {
   await withServer(undefined, async base => {
-    const [health, page] = await Promise.all([fetch(`${base}/api/health`), fetch(base)]);
+    const [health, page, stylesheet, frontendScript, aiScript] = await Promise.all([
+      fetch(`${base}/api/health`),
+      fetch(base),
+      fetch(`${base}/style.css`),
+      fetch(`${base}/app.js`),
+      fetch(`${base}/extras.js`)
+    ]);
     assert.deepEqual(await health.json(), { ok: true });
     assert.match(await page.text(), /Resume Reviewer and ATS Optimizer/);
+    assert.match(stylesheet.headers.get("content-type"), /text\/css/);
+    assert.match(frontendScript.headers.get("content-type"), /javascript/);
+    assert.match(aiScript.headers.get("content-type"), /javascript/);
   });
+});
+
+test("Vercel API entrypoints preserve the Express health and analysis routes", async () => {
+  const entrypoints = [
+    [require("../api/health"), "/api/health", { ok: true }, "GET"],
+    [require("../api/analyze"), "/api/analyze", null, "POST"]
+  ];
+  for (const [handler, route, expected, method] of entrypoints) {
+    const server = http.createServer(handler).listen(0);
+    await new Promise(resolve => server.once("listening", resolve));
+    try {
+      const response = await fetch(`http://127.0.0.1:${server.address().port}/`, { method });
+      if (expected) {
+        assert.equal(response.status, 200);
+        assert.deepEqual(await response.json(), expected);
+      } else {
+        assert.equal(response.status, 400);
+        assert.match((await response.json()).error, /Send resumeText/);
+      }
+    } finally {
+      await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    }
+  }
+  assert.equal(typeof createVercelHandler, "function");
 });
 
 test("validates resume, role, and job description before analysis", async () => {
